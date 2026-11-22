@@ -21,30 +21,26 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // Cream un autor
-        Author author = new Author("Radu Pavel", "Gheo");
-        authorRepository.save(author);
+        if (bookRepository.count() == 0) {
 
-        // Cream o carte
-        Book book = new Book("Noapte buna, copii!");
-        book.addAuthor(author);
+            Author author = new Author("Radu Pavel", "Gheo");
+            authorRepository.save(author);
 
-        // Adaugam continut
-        book.addContent(new Paragraph("Multumesc celor care ..."));
+            Book book = new Book("Noapte buna, copii!");
+            book.addAuthor(author);
 
-        // Salvam cartea in baza de date
-        bookRepository.save(book);
+            book.addContent(new Paragraph("Multumesc celor care ..."));
 
-        // Afisam cartile salvate
+            bookRepository.save(book);
+
+        } else {
+            System.out.println("Cartile sunt deja salvate in baza de date.");
+        }
+
         System.out.println("Cartile din baza de date:");
 
         for (Book b : bookRepository.findAll()) {
             System.out.println("Carte: " + b.getBookTitle());
-        }
-
-        if (bookRepository.count() > 0) {
-            System.out.println("Cartile sunt deja salvate in baza de date.");
-            return;
         }
     }
 }
