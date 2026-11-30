@@ -1,11 +1,15 @@
 package com.studyflow.service;
 
+import com.studyflow.dto.StudyNodeRequest;
 import com.studyflow.entity.StudyNode;
 import com.studyflow.model.*;
 import com.studyflow.repository.StudyNodeRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.*;
 
 @Service
@@ -75,5 +79,213 @@ public class StudyTreeService {
                             node.getUrl()
                     );
         };
+    }
+
+    @Transactional
+    public Long addNode(StudyNodeRequest request) {
+
+        if (request.parentId() == null || request.type() == null) {
+            throw badRequest("Parent and type are required");
+        }
+
+        validateName(request.name());
+
+        StudyNode parent = findNode(request.parentId());
+
+        if (isProtected(request.type())) {
+            throw badRequest("This type is created automatically");
+        }
+
+        StudyNode node = new StudyNode(
+                request.name().trim(),
+                request.type(),
+                parent
+        );
+
+        applyDetails(node, request);
+
+        try {
+            StudyGroup group = new StudyGroup(
+                    parent.getId(),
+                    parent.getName(),
+                    parent.getType()
+            );
+
+            group.add(buildTree(node, new HashMap<>()));
+
+        } catch (IllegalArgumentException exception) {
+            throw badRequest(exception.getMessage());
+        }
+
+        repository.save(node);
+
+        if (node.getType() == ElementType.SUBJECT) {
+
+            repository.save(new StudyNode(
+                    "Activities",
+                    ElementType.ACTIVITIES,
+                    node
+            ));
+
+            repository.save(new StudyNode(
+                    "Resources",
+                    ElementType.RESOURCES,
+                    node
+            ));
+        }
+
+        return node.getId();
+    }
+
+    @Transactional
+    public void updateNode(Long id, StudyNodeRequest request) {
+
+        StudyNode node = findNode(id);
+
+        if (isProtected(node.getType())) {
+            throw badRequest("This element cannot be edited");
+        }
+
+        if (request.type() != null
+                && request.type() != node.getType()) {
+            throw badRequest("Element type cannot be changed");
+        }
+
+        if (request.parentId() != null
+                && !Objects.equals(request.parentId(),
+                node.getParent().getId())) {
+            throw badRequest("Element parent cannot be changed");
+        }
+
+        validateName(request.name());
+
+        node.setName(request.name().trim());
+
+        applyDetails(node, request);
+
+        repository.save(node);
+    }
+
+    @Transactional
+    public void deleteNode(Long id) {
+
+        StudyNode node = findNode(id);
+
+        if (isProtected(node.getType())) {
+            throw badRequest("This element cannot be deleted");
+        }
+
+        deleteRecursively(node);
+    }
+
+    private void deleteRecursively(StudyNode node) {
+
+        List<StudyNode> children =
+                repository.findByParentIdOrderByIdAsc(node.getId());
+
+        for (StudyNode child : children) {
+            deleteRecursively(child);
+        }
+
+        repository.delete(node);
+        repository.flush();
+    }
+
+    private void applyDetails(
+            StudyNode node,
+            StudyNodeRequest request) {
+
+        if (node.getType() == ElementType.ASSIGNMENT
+                || node.getType() == ElementType.EXAM
+                || node.getType() == ElementType.NOTE
+                || node.getType() == ElementType.LINK) {
+
+            if (request.description() != null
+                    && request.description().length() > 4000) {
+                throw badRequest("Description is too long");
+            }
+
+            node.setDescription(request.description());
+        }
+
+        if (node.getType() == ElementType.ASSIGNMENT
+                || node.getType() == ElementType.EXAM) {
+
+            int minutes = request.estimatedMinutes() == null
+                    ? 0 : request.estimatedMinutes();
+
+            if (minutes < 0) {
+                throw badRequest("Duration cannot be negative");
+            }
+
+            node.setDeadline(request.deadline());
+
+            node.setPriority(request.priority() == null
+                    ? Priority.MEDIUM : request.priority());
+
+            node.setEstimatedMinutes(minutes);
+            node.setCompleted(Boolean.TRUE.equals(request.completed()));
+        }
+
+        if (node.getType() == ElementType.LINK) {
+            validateUrl(request.url());
+            node.setUrl(request.url().trim());
+        }
+    }
+
+    private StudyNode findNode(Long id) {
+
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Element not found"
+                ));
+    }
+
+    private void validateName(String name) {
+
+        if (name == null || name.isBlank()) {
+            throw badRequest("Name is required");
+        }
+
+        if (name.trim().length() > 255) {
+            throw badRequest("Name is too long");
+        }
+    }
+
+    private void validateUrl(String url) {
+
+        if (url == null || url.isBlank() || url.length() > 2000) {
+            throw badRequest("A valid URL is required");
+        }
+
+        try {
+            URI uri = URI.create(url.trim());
+
+            if (uri.getHost() == null
+                    || !("http".equalsIgnoreCase(uri.getScheme())
+                    || "https".equalsIgnoreCase(uri.getScheme()))) {
+
+                throw badRequest("Invalid URL");
+            }
+
+        } catch (IllegalArgumentException exception) {
+            throw badRequest("Invalid URL");
+        }
+    }
+
+    private boolean isProtected(ElementType type) {
+
+        return type == ElementType.PLANNER
+                || type == ElementType.ACTIVITIES
+                || type == ElementType.RESOURCES;
+    }
+
+    private ResponseStatusException badRequest(String message) {
+
+        return new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                message
+        );
     }
 }
