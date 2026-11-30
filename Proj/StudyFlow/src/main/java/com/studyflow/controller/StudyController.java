@@ -1,10 +1,11 @@
 package com.studyflow.controller;
 
 import com.studyflow.dto.StudyNodeRequest;
-import com.studyflow.model.StudyElement;
 import com.studyflow.service.StudyTreeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.studyflow.dto.StudySummary;
+import com.studyflow.model.StudyElement;
 
 import java.util.Map;
 
@@ -47,5 +48,13 @@ public class StudyController {
     public void deleteNode(@PathVariable Long id) {
 
         service.deleteNode(id);
+    }
+
+    @GetMapping("/summary")
+    public StudySummary getSummary(
+            @RequestParam(name = "nodeId", required = false)
+            Long nodeId) {
+
+        return service.getSummary(nodeId);
     }
 }

@@ -1,6 +1,7 @@
 package com.studyflow.model;
 
 import java.time.LocalDate;
+import com.studyflow.visitor.StudyVisitor;
 
 public class StudyItem extends StudyElement {
 
@@ -63,5 +64,10 @@ public class StudyItem extends StudyElement {
     @Override
     public int countElements() {
         return 1;
+    }
+
+    @Override
+    public void accept(StudyVisitor visitor) {
+        visitor.visit(this);
     }
 }

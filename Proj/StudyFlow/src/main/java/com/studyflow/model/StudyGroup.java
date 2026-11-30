@@ -2,6 +2,7 @@ package com.studyflow.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.studyflow.visitor.StudyVisitor;
 
 public class StudyGroup extends StudyElement {
 
@@ -55,5 +56,14 @@ public class StudyGroup extends StudyElement {
         }
 
         return count;
+    }
+    @Override
+    public void accept(StudyVisitor visitor) {
+
+        visitor.visit(this);
+
+        for (StudyElement child : children) {
+            child.accept(visitor);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.studyflow.model;
 
+import com.studyflow.visitor.StudyVisitor;
 import java.util.List;
 
 public abstract class StudyElement {
@@ -31,4 +32,6 @@ public abstract class StudyElement {
     }
 
     public abstract int countElements();
+
+    public abstract void accept(StudyVisitor visitor);
 }

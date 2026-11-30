@@ -11,6 +11,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
 import java.util.*;
+import com.studyflow.dto.StudySummary;
+import com.studyflow.visitor.StudyStatisticsVisitor;
 
 @Service
 public class StudyTreeService {
@@ -287,5 +289,47 @@ public class StudyTreeService {
                 HttpStatus.BAD_REQUEST,
                 message
         );
+    }
+
+    @Transactional(readOnly = true)
+    public StudySummary getSummary(Long nodeId) {
+
+        StudyElement tree = getTree();
+
+        StudyElement selected = nodeId == null
+                ? tree : findElement(tree, nodeId);
+
+        if (selected == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Element not found"
+            );
+        }
+
+        StudyStatisticsVisitor visitor =
+                new StudyStatisticsVisitor();
+
+        selected.accept(visitor);
+
+        return visitor.getSummary();
+    }
+
+    private StudyElement findElement(
+            StudyElement element, Long id) {
+
+        if (Objects.equals(element.getId(), id)) {
+            return element;
+        }
+
+        for (StudyElement child : element.getChildren()) {
+
+            StudyElement result = findElement(child, id);
+
+            if (result != null) {
+                return result;
+            }
+        }
+
+        return null;
     }
 }
