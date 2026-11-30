@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">StudyFlow<span>Academic Planner</span></div>
+
+        <button id="dashboardButton" class="navigation">
+            ▦ Dashboard
+        </button>
+
+        <p class="sidebar-title">MY STUDY PLANNER</p>
+
+        <div id="tree"></div>
+
+        <button id="addSemester" class="outline-button">
+            + Add semester
+        </button>
+
+        <div class="sidebar-footer">
+            StudyFlow · Student Workspace
+        </div>
+    </aside>
+
+    <main>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">YOUR STUDENT WORKSPACE</p>
+                <h1 id="pageTitle">Study overview</h1>
+                <p id="pageSubtitle">Organize your academic life.</p>
+            </div>
+
+            <div class="header-actions">
+                <button id="addButton" class="primary">+ Add element</button>
+                <button id="editButton" class="secondary">Edit</button>
+                <button id="deleteButton" class="danger">Delete</button>
+            </div>
+        </header>
+
+        <div id="message" class="message" role="status" hidden></div>
+
+        <section class="stats">
+            <article class="stat purple">
+                <span>Subjects</span>
+                <strong id="subjects">0</strong>
+            </article>
+
+            <article class="stat blue">
+                <span>Total tasks</span>
+                <strong id="totalTasks">0</strong>
+            </article>
+
+            <article class="stat green">
+                <span>Completed</span>
+                <strong id="completedTasks">0</strong>
+            </article>
+
+            <article class="stat orange">
+                <span>Estimated study time</span>
+                <strong id="studyTime">0h</strong>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Study progress</h2>
+                <strong id="percentage">0%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
+
+            <div class="progress-details">
+                <span>Pending: <b id="pendingTasks">0</b></span>
+                <span>Upcoming: <b id="upcomingTasks">0</b></span>
+                <span>Overdue: <b id="overdueTasks">0</b></span>
+                <span>Resources: <b id="resourceCount">0</b></span>
+            </div>
+        </section>
+
+        <section id="detailsPanel" class="panel" hidden>
+            <h2>Element details</h2>
+            <div id="elementDetails"></div>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>My tasks</h2>
+
+                <div class="filters">
+                    <select id="statusFilter">
+                        <option value="ALL">All statuses</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="OVERDUE">Overdue</option>
+                        <option value="UPCOMING">Upcoming</option>
+                    </select>
+
+                    <select id="sortFilter">
+                        <option value="DEADLINE">By deadline</option>
+                        <option value="PRIORITY">By priority</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="taskList"></div>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Study resources</h2>
+                <span>Notes and useful links</span>
+            </div>
+
+            <div id="resourceList" class="resource-grid"></div>
+        </section>
+
+    </main>
+</div>
+
+<dialog id="nodeDialog">
+    <form id="nodeForm">
+
+        <div class="section-heading">
+            <h2 id="formTitle">Add element</h2>
+            <button type="button" id="closeDialog" class="icon-button">✕</button>
+        </div>
+
+        <label>
+            Element type
+            <select id="nodeType" required></select>
+        </label>
+
+        <label>
+            Name
+            <input id="nodeName" maxlength="255" required>
+        </label>
+
+        <div id="descriptionFields">
+            <label>
+                Description
+                <textarea id="nodeDescription" rows="4" maxlength="4000"></textarea>
+            </label>
+        </div>
+
+        <div id="activityFields">
+            <label>
+                Deadline
+                <input type="date" id="nodeDeadline">
+            </label>
+
+            <label>
+                Priority
+                <select id="nodePriority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </label>
+
+            <label>
+                Estimated study time (minutes)
+                <input type="number" id="nodeMinutes" min="0" max="2147483647">
+            </label>
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="nodeCompleted">
+                Mark as completed
+            </label>
+        </div>
+
+        <div id="linkFields">
+            <label>
+                Resource URL
+                <input type="url" id="nodeUrl" maxlength="2000"
+                       placeholder="https://example.com">
+            </label>
+        </div>
+
+        <p id="formError" class="form-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" id="cancelButton" class="secondary">
+                Cancel
+            </button>
+            <button type="submit" class="primary">Save element</button>
+        </div>
+
+    </form>
+</dialog>
+
+</body>
+</html>
