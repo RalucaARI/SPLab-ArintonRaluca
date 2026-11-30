@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import com.studyflow.dto.StudySummary;
 import com.studyflow.model.StudyElement;
+import com.studyflow.dto.TaskView;
+import java.util.List;
 
 import java.util.Map;
 
@@ -56,5 +58,19 @@ public class StudyController {
             Long nodeId) {
 
         return service.getSummary(nodeId);
+    }
+
+    @GetMapping("/tasks")
+    public List<TaskView> getTasks(
+            @RequestParam(name = "nodeId", required = false)
+            Long nodeId,
+
+            @RequestParam(name = "status", defaultValue = "ALL")
+            String status,
+
+            @RequestParam(name = "sort", defaultValue = "DEADLINE")
+            String sort) {
+
+        return service.getTasks(nodeId, status, sort);
     }
 }

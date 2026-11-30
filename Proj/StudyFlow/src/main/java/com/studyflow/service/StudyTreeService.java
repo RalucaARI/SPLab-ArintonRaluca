@@ -8,6 +8,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.studyflow.dto.TaskView;
+import com.studyflow.strategy.TaskSortStrategy;
+import com.studyflow.strategy.DeadlineSortStrategy;
+import com.studyflow.strategy.PrioritySortStrategy;
+import java.time.LocalDate;
 
 import java.net.URI;
 import java.util.*;
@@ -331,5 +336,125 @@ public class StudyTreeService {
         }
 
         return null;
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskView> getTasks(
+            Long nodeId, String status, String sort) {
+
+        StudyElement tree = getTree();
+
+        if (nodeId != null && findElement(tree, nodeId) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Element not found"
+            );
+        }
+
+        List<TaskView> tasks = new ArrayList<>();
+
+        collectTasks(tree, null, nodeId, false, tasks);
+
+        LocalDate today = LocalDate.now();
+
+        switch (status.toUpperCase(Locale.ROOT)) {
+
+            case "ALL" -> {
+            }
+
+            case "COMPLETED" ->
+                    tasks.removeIf(task -> !task.completed());
+
+            case "PENDING" ->
+                    tasks.removeIf(TaskView::completed);
+
+            case "OVERDUE" ->
+                    tasks.removeIf(task ->
+                            task.completed()
+                                    || task.deadline() == null
+                                    || !task.deadline().isBefore(today)
+                    );
+
+            case "UPCOMING" ->
+                    tasks.removeIf(task ->
+                            task.completed()
+                                    || task.deadline() == null
+                                    || task.deadline().isBefore(today)
+                                    || task.deadline().isAfter(today.plusDays(7))
+                    );
+
+            default -> throw badRequest("Invalid status");
+        }
+
+        TaskSortStrategy strategy =
+                switch (sort.toUpperCase(Locale.ROOT)) {
+
+                    case "DEADLINE" ->
+                            new DeadlineSortStrategy();
+
+                    case "PRIORITY" ->
+                            new PrioritySortStrategy();
+
+                    default ->
+                            throw badRequest("Invalid sorting option");
+                };
+
+        strategy.sort(tasks);
+
+        return tasks;
+    }
+
+    private void collectTasks(
+            StudyElement element,
+            StudyElement subject,
+            Long nodeId,
+            boolean selected,
+            List<TaskView> tasks) {
+
+        boolean included = selected
+                || nodeId == null
+                || Objects.equals(element.getId(), nodeId);
+
+        if (element.getType() == ElementType.SUBJECT) {
+            subject = element;
+        }
+
+        if (included && element instanceof StudyItem item) {
+
+            if (item.getType() == ElementType.ASSIGNMENT
+                    || item.getType() == ElementType.EXAM) {
+
+                tasks.add(createTaskView(item, subject));
+            }
+        }
+
+        for (StudyElement child : element.getChildren()) {
+
+            collectTasks(
+                    child,
+                    subject,
+                    nodeId,
+                    included,
+                    tasks
+            );
+        }
+    }
+
+    private TaskView createTaskView(
+            StudyItem item,
+            StudyElement subject) {
+
+        return new TaskView(
+                item.getId(),
+                subject == null ? null : subject.getId(),
+                subject == null ? null : subject.getName(),
+                item.getName(),
+                item.getType(),
+                item.getDescription(),
+                item.getDeadline(),
+                item.getPriority(),
+                item.getEstimatedMinutes(),
+                item.isCompleted()
+        );
     }
 }
