@@ -1,0 +1,31 @@
+Project: StudyFlow – Study Planner
+Author: Arinton Raluca-Ioana
+
+StudyFlow is a web application designed to help students organize their academic activities and learning resources.
+
+The application manages data using a hierarchical tree structure:
+
+Study Planner → Semester → Subject → Activity / Resource
+
+Activities include assignments and exams, while resources include notes and useful links.
+
+Main functionalities:
+- Add, view, edit and delete elements
+- Manage deadlines and priorities
+- Track completed activities and study duration
+- Filter and sort activities
+- Generate statistics and progress summaries
+
+Technologies:
+- Java
+- Spring Boot
+- RESTful API
+- Spring Data JPA
+- H2 Database
+- HTML, CSS and JavaScript
+
+Design patterns:
+- Composite
+- Visitor
+- Strategy
+- Dependency Injection
