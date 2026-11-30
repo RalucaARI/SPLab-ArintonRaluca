@@ -100,14 +100,3 @@ Testele verifică structura arborescentă, operațiile asupra datelor, statistic
 ## Organizarea proiectului în Git
 
 Proiectul a fost dezvoltat incremental, utilizând branch-uri și commit-uri separate pentru fiecare etapă de implementare.
-
-## Proiect individual – StudyFlow
-
-StudyFlow este o aplicație web pentru organizarea
-activităților academice și a resurselor de studiu.
-
-Proiectul complet se află în folderul `Proj`,
-pe branch-ul `proj-final`.
-
-- [Proiectul complet](https://github.com/RalucaARI/SPLab-ArintonRaluca/tree/proj-final/Proj)
-- [Documentația proiectului](https://github.com/RalucaARI/SPLab-ArintonRaluca/blob/proj-final/Proj/StudyFlow/README.md)
